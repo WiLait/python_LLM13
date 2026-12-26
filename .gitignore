@@ -34,8 +34,5 @@ __pycache__/
 *.pyc
 private/
 
-evidence/*
-!evidence/README.md
-data/responses.csv
-data/facts.csv
 work/
+!report/report.pdf

@@ -63,12 +63,22 @@ def plot(rows,out):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    for metric,title in [("mention_pct","Упоминания"),("owned_pct","Ссылки на официальный сайт"),("verified_pct","Подтверждённые факты")]:
+    specs=[("mention_pct","Упоминания",lambda r:(r["mentions"],r["ok"])),
+           ("owned_pct","Ссылки на официальный сайт",lambda r:(r["citations"],r["ok"])),
+           ("verified_pct","Подтверждённые факты",lambda r:(r["true"],r["claims"]))]
+    for metric,title,den in specs:
         group=[r for r in rows if r["intent"] in ("Брендовые","Небрендовые") and r[metric]!="н/д"]
         if not group:continue
-        fig,ax=plt.subplots(figsize=(9,4))
-        ax.barh([r["system"]+" / "+r["intent"] for r in group],[r[metric] for r in group],color="#236b83")
-        ax.set(xlim=(0,100),xlabel="%",title=title)
+        labels=[];vals=[]
+        for r in group:
+            num,d=den(r)
+            labels.append(f'{r["system"]} / {r["intent"]} ({num}/{d})')
+            vals.append(r[metric])
+        fig,ax=plt.subplots(figsize=(10,4))
+        bars=ax.barh(labels,vals,color="#236b83")
+        ax.set(xlim=(0,112),xlabel="%",title=title+" (в скобках: числитель / знаменатель)")
+        for b,v in zip(bars,vals):
+            ax.text(min(v+1.5,104),b.get_y()+b.get_height()/2,f"{v:.2f}%",va="center",fontsize=9)
         fig.tight_layout()
         fig.savefig(out/(metric+".png"),dpi=140)
         plt.close(fig)
@@ -105,7 +115,7 @@ def main():
     parser.add_argument("--prepare",nargs=5,metavar=("COMPANY","CITY","SERVICE","A","B"))
     args=parser.parse_args()
     if args.prepare:return prepare(args.prepare)
-    file=args.file or ROOT/"work/responses.csv"
+    file=args.file or (ROOT/"data/responses.csv" if (ROOT/"data/responses.csv").exists() else ROOT/"work/responses.csv")
     if not file.exists():
         print("Сначала создайте протокол по инструкции README.md")
         return
