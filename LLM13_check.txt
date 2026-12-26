@@ -1,0 +1,17 @@
+ЛР 13  |  python main.py --check
+test_duplicate (test_geo.Cases.test_duplicate) ... ok
+test_empty (test_geo.Cases.test_empty) ... ok
+test_header (test_geo.Cases.test_header) ... ok
+test_summary (test_geo.Cases.test_summary) ... ok
+test_unavailable (test_geo.Cases.test_unavailable) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.029s
+
+OK
+
+Проверка по сохранённым файлам
+Запросов: 20
+Повторы: C01 I01 N01 P01 R01
+План на две системы: 50
+Проверен шаблон. Ответы поисковиков не оценивались.
